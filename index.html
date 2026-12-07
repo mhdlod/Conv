@@ -938,6 +938,12 @@ body.kbopen{padding-bottom:calc(var(--kbh,260px) + 20px)!important}
 .acr .minichips button{font-size:.58rem!important;min-height:24px!important;padding:1px 0!important;white-space:nowrap}
 .acr #thkout{font-size:.56rem!important;line-height:1.2}
 .acr .minichips button:last-child{grid-column:span 2}
+/* Avances : diamètre de l'outil (filtre exact) */
+.acr #adia{display:block;width:100%!important;box-sizing:border-box;font-size:1rem!important;height:34px!important;min-height:34px!important;padding:4px 8px!important}
+.acr #adia-u{display:grid!important;grid-template-columns:1fr 1fr 1fr;margin-top:4px}
+.acr #adia-u button{font-size:.56rem!important;padding:0!important;min-height:24px!important}
+.acr #adiaout{font-size:.56rem!important;line-height:1.2;margin:4px 0 0!important}
+.acr #adiaout:empty{display:none}
 @media (max-height:720px){.acr{position:static!important}}
 
 /* curseurs : 3 curseurs compacts, visibles quand la fiche est ouverte ou « Afficher les curseurs » */
@@ -1192,6 +1198,12 @@ body.kbopen{padding-bottom:calc(var(--kbh,260px) + 20px)!important}
     <aside class="acr" aria-label="Paramètres de coupe"><span class="lbl">Matériau</span><div class="seg" id="mats"></div>
       <div class="field"><span class="lbl">Type de travail</span><div class="seg" id="kinds"></div></div>
       <div class="field" id="dirField"><span class="lbl">Direction préférée</span><div class="seg" id="dirs"></div></div>
+      <div class="field diafield">
+        <label class="lbl" for="adia">Diamètre de l'outil (facultatif)</label>
+        <input id="adia" class="numin kbf" type="text" inputmode="none" autocomplete="off">
+        <div class="u3" id="adia-u" role="group" aria-label="Unité"><button type="button" data-u="frac" aria-pressed="true">Fraction</button><button type="button" data-u="dec" aria-pressed="false">Décimal</button><button type="button" data-u="mm" aria-pressed="false">mm</button></div>
+        <p class="note" id="adiaout"></p>
+      </div>
       <div class="field thkfield">
         <label class="lbl" for="thk" id="thkLbl">3. Épaisseur à couper (profondeur)</label>
         <div class="inrow">
@@ -1786,10 +1798,22 @@ body.kbopen{padding-bottom:calc(var(--kbh,260px) + 20px)!important}
       var prod = fl ? ir.ons*fl*cmax/passes : 0;
       return {ir:ir, t:t, sr:sr, appOk:appOk, fl:fl, c:c, generic:generic, ratio:ratio, mult:mult, cmin:cmin, cmax:cmax, cmid:cmid, locOk:locOk, lv:lv, passes:passes, per:per, prod:prod};
     });
+    // diamètre de l'outil (facultatif) : seulement ce Ø exact
+    var aD = u3val('adia', 'adia-u'), aDn = 0;
+    if (aD > 0){
+      rows = rows.filter(function(r){ return Math.abs(r.t.dia - aD) < 0.002; });
+      aDn = rows.length;
+    }
     if (aFl) rows = rows.filter(function(r){ return r.fl === aFl; });
     if (fDir && needKind() === 'straight') rows = rows.filter(function(r){ return dirOk(r.t); });
     // passes à 1×D maximum : chaque outil va dans son nombre de passes (4 = 4 et plus)
     if (th > 0) rows = rows.filter(function(r){ return aPs < 4 ? r.passes === aPs : r.passes >= 4; });
+    if (aD > 0){
+      var aDl = fracAny(aD) || fmt(aD,4) + '"';
+      $('adiaout').textContent = !aDn ? 'Aucun outil de ' + aDl + ' (' + fmt(aD,4) + ' po · ' + fmt(aD*25.4,2) + ' mm) pour ce type de travail à l\'atelier.'
+        : !rows.length ? aDn + ' outil' + (aDn > 1 ? 's' : '') + ' de ' + aDl + ', mais aucun avec ces réglages (flûtes, direction ou passes).'
+        : 'Ø ' + aDl + ' (' + fmt(aD,4) + ' po · ' + fmt(aD*25.4,2) + ' mm) : ' + rows.length + ' outil' + (rows.length > 1 ? 's' : '') + '.';
+    } else $('adiaout').textContent = '';
     var main = rows.filter(function(r){ return r.sr || r.appOk; });
     var other = rows.filter(function(r){ return !(r.sr || r.appOk); });
     var lvRank = {best:3, better:2, good:1, '':0};
@@ -1970,6 +1994,8 @@ body.kbopen{padding-bottom:calc(var(--kbh,260px) + 20px)!important}
   [].forEach.call($('thk-u').children, function(b){ b.addEventListener('click', function(){ setTU(b.getAttribute('data-u')); }); });
   u3set('thk-u', 'thk', 'frac');
   $('thk').addEventListener('input', renderFeed);
+  u3init('adia-u', 'adia', renderFeed);
+  $('adia').addEventListener('input', renderFeed);
   $('m-series').addEventListener('change', renderManual);
   $('m-dia').addEventListener('change', renderManual);
   $('m-fl').addEventListener('change', renderManual);
@@ -2358,7 +2384,7 @@ body.kbopen{padding-bottom:calc(var(--kbh,260px) + 20px)!important}
 
   // clavier de l'app pour Épaisseur (Avances) et Diamètre / Épaisseur (Outils)
   (function(){
-    var kb = $('kb'), cur = null, NAMES = {q:'Rechercher', 't-dia':'Diamètre de l\'outil'};
+    var kb = $('kb'), cur = null, NAMES = {q:'Rechercher', 't-dia':'Diamètre de l\'outil', adia:'Diamètre de l\'outil'};
     function open(f){
       if (cur && cur !== f) cur.classList.remove('kbon');
       cur = f; f.classList.add('kbon'); $('kbl').textContent = NAMES[f.id] || '';
