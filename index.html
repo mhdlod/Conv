@@ -944,6 +944,9 @@ body.kbopen{padding-bottom:calc(var(--kbh,260px) + 20px)!important}
 .acr #adia-u button{font-size:.56rem!important;padding:0!important;min-height:24px!important}
 .acr #adiaout{font-size:.56rem!important;line-height:1.2;margin:4px 0 0!important}
 .acr #adiaout:empty{display:none}
+/* po | mm (Diamètre / Épaisseur, Avances et Outils) */
+.u3.u2{grid-template-columns:1fr 1fr!important}
+.acr .u3.u2 button{font-size:.72rem!important}
 @media (max-height:720px){.acr{position:static!important}}
 
 /* curseurs : 3 curseurs compacts, visibles quand la fiche est ouverte ou « Afficher les curseurs » */
@@ -1201,7 +1204,7 @@ body.kbopen{padding-bottom:calc(var(--kbh,260px) + 20px)!important}
       <div class="field diafield">
         <label class="lbl" for="adia">Diamètre de l'outil (facultatif)</label>
         <input id="adia" class="numin kbf" type="text" inputmode="none" autocomplete="off">
-        <div class="u3" id="adia-u" role="group" aria-label="Unité"><button type="button" data-u="frac" aria-pressed="true">Fraction</button><button type="button" data-u="dec" aria-pressed="false">Décimal</button><button type="button" data-u="mm" aria-pressed="false">mm</button></div>
+        <div class="u3 u2" id="adia-u" role="group" aria-label="Unité"><button type="button" data-u="frac" aria-pressed="true">po</button><button type="button" data-u="mm" aria-pressed="false">mm</button></div>
         <p class="note" id="adiaout"></p>
       </div>
       <div class="field thkfield">
@@ -1209,7 +1212,7 @@ body.kbopen{padding-bottom:calc(var(--kbh,260px) + 20px)!important}
         <div class="inrow">
           <input id="thk" class="numin kbf" type="text" inputmode="none" autocomplete="off" value="1/2" style="flex:1 1 140px">
         </div>
-        <div class="u3" id="thk-u" role="group" aria-label="Unité"><button type="button" data-u="frac" aria-pressed="true">Fraction</button><button type="button" data-u="dec" aria-pressed="false">Décimal</button><button type="button" data-u="mm" aria-pressed="false">mm</button></div>
+        <div class="u3 u2" id="thk-u" role="group" aria-label="Unité"><button type="button" data-u="frac" aria-pressed="true">po</button><button type="button" data-u="mm" aria-pressed="false">mm</button></div>
         <div class="minichips" id="thkchips"></div>
         <p class="note" id="thkout"></p>
       </div>
@@ -1230,10 +1233,10 @@ body.kbopen{padding-bottom:calc(var(--kbh,260px) + 20px)!important}
         <div class="inrow">
           <div style="flex:1 1 260px;min-width:0"><label class="lbl" for="t-dia">Diamètre de l'outil (facultatif)</label>
           <input id="t-dia" class="numin kbf" type="text" inputmode="none" autocomplete="off">
-          <div class="u3" id="tdia-u" role="group" aria-label="Unité"><button type="button" data-u="frac" aria-pressed="true">Fraction</button><button type="button" data-u="dec" aria-pressed="false">Décimal</button><button type="button" data-u="mm" aria-pressed="false">mm</button></div></div>
+          <div class="u3 u2" id="tdia-u" role="group" aria-label="Unité"><button type="button" data-u="frac" aria-pressed="true">po</button><button type="button" data-u="mm" aria-pressed="false">mm</button></div></div>
           <div style="flex:1 1 260px;min-width:0"><label class="lbl" for="t-thk">Épaisseur à couper (facultatif)</label>
           <input id="t-thk" class="numin kbf" type="text" inputmode="none" autocomplete="off">
-          <div class="u3" id="tthk-u" role="group" aria-label="Unité"><button type="button" data-u="frac" aria-pressed="true">Fraction</button><button type="button" data-u="dec" aria-pressed="false">Décimal</button><button type="button" data-u="mm" aria-pressed="false">mm</button></div></div>
+          <div class="u3 u2" id="tthk-u" role="group" aria-label="Unité"><button type="button" data-u="frac" aria-pressed="true">po</button><button type="button" data-u="mm" aria-pressed="false">mm</button></div></div>
         </div>
         <p class="note" id="t-thkout"></p>
       </div>
@@ -1545,7 +1548,7 @@ body.kbopen{padding-bottom:calc(var(--kbh,260px) + 20px)!important}
         if (best !== null){
           list = base.filter(function(t){ return typeof t.dia === 'number' && Math.abs(t.dia - best) < 0.002; });
           var uu = $('tdia-u').getAttribute('data-u'), typed = $('t-dia').value.trim().replace(/\.$/,'');
-          var lab = uu === 'mm' ? typed + ' mm' : uu === 'dec' ? typed + ' po' : typed + '"';
+          var lab = uu === 'mm' ? typed + ' mm' : /\//.test(typed) ? typed + '"' : typed + ' po';
           nearMsg = 'Aucun outil de ' + esc(lab) + '. Plus proche : <b>' + esc(fracAny(best) || fmt(best,4) + '"') + '</b> (' + fmt(best,4) + ' po · ' + fmt(best*25.4,3) + ' mm) — ' + list.length + ' outil' + (list.length > 1 ? 's' : '') + '.';
         }
       }
